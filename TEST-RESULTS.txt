@@ -1,0 +1,23 @@
+test_bad_paths (test_ledger.LedgerTests.test_bad_paths) ... ok
+test_cli_exit_codes_and_no_clobber (test_ledger.LedgerTests.test_cli_exit_codes_and_no_clobber) ... evidenceledger: invalid input or unavailable local file (review paths, metadata and file status)
+ok
+test_cli_missing_exit_and_collision (test_ledger.LedgerTests.test_cli_missing_exit_and_collision) ... evidenceledger: invalid input or unavailable local file (review paths, metadata and file status)
+ok
+test_directory_and_non_directory_parent (test_ledger.LedgerTests.test_directory_and_non_directory_parent) ... ok
+test_duplicate_casefold (test_ledger.LedgerTests.test_duplicate_casefold) ... ok
+test_explicit_missing_and_unexpected_present (test_ledger.LedgerTests.test_explicit_missing_and_unexpected_present) ... ok
+test_hash_and_roundtrip (test_ledger.LedgerTests.test_hash_and_roundtrip) ... ok
+test_metadata_rejects_credentials_query_bad_date (test_ledger.LedgerTests.test_metadata_rejects_credentials_query_bad_date) ... ok
+test_missing_status_metadata_truthfulness (test_ledger.LedgerTests.test_missing_status_metadata_truthfulness) ... ok
+test_no_network_used (test_ledger.LedgerTests.test_no_network_used) ... ok
+test_schema_strictness (test_ledger.LedgerTests.test_schema_strictness) ... ok
+test_symlinks (test_ledger.LedgerTests.test_symlinks) ... ok
+test_tamper_and_missing_distinct (test_ledger.LedgerTests.test_tamper_and_missing_distinct) ... ok
+test_undeclared_absence (test_ledger.LedgerTests.test_undeclared_absence) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.028s
+
+OK
+
+Wheel smoke: venv offline wheel install; --help, --version 0.1.0, create and verify returned expected partial-evidence code 3; Python 3.12.16. CI matrix configured 3.10–3.13, not run remotely.

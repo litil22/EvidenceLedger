@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {
+      "path": "observations.csv",
+      "metadata": {
+        "source_url": "https://example.org/synthetic-observations",
+        "license": "CC0-1.0",
+        "retrieved_date": "2026-01-01",
+        "reference_date": "2026-01-01"
+      }
+    },
+    {
+      "path": "unpublished.csv",
+      "status": "missing",
+      "missing_reason": "not_published",
+      "metadata": {
+        "source_url": "https://example.org/synthetic-observations",
+        "license": "CC0-1.0",
+        "retrieved_date": null,
+        "reference_date": "2026-02-01"
+      }
+    }
+  ]
+}

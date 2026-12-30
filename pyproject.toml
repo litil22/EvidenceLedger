@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "evidenceledger-cli"
+version = "0.1.0"
+description = "Local-first deterministic provenance manifests for reproducible data files"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "EvidenceLedger contributors"}]
+keywords = ["data-provenance", "reproducibility", "sha256", "manifest", "cli"]
+classifiers = ["Programming Language :: Python :: 3", "Programming Language :: Python :: 3 :: Only", "Operating System :: OS Independent", "Topic :: Scientific/Engineering"]
+
+[project.scripts]
+evidenceledger = "evidenceledger.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+evidenceledger = ["py.typed"]
