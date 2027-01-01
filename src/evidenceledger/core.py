@@ -192,7 +192,11 @@ def _read_json(path: Path) -> Any:
             raise LedgerError("JSON exceeds size limit")
         return json.loads(raw.decode("utf-8"), object_pairs_hook=_pairs,
                           parse_constant=lambda _: (_ for _ in ()).throw(LedgerError("non-finite JSON number")))
-    except (OSError, UnicodeError, json.JSONDecodeError, RecursionError):
+    except LedgerError:
+        raise  # Preserve explicit schema, duplicate-key and size diagnostics.
+    except (OSError, ValueError, RecursionError):
+        # json.loads can raise a plain ValueError, e.g. for an integer whose
+        # digit count exceeds Python's configured conversion limit.
         raise LedgerError("cannot read valid UTF-8 JSON") from None
 
 
@@ -306,9 +310,16 @@ def _validate_manifest(manifest: Manifest) -> Manifest:
 
 def canonical_json(manifest: Manifest) -> str:
     """Stable sorted-key UTF-8 JSON with LF and a final newline."""
-    result = json.dumps(asdict(_validate_manifest(manifest)), sort_keys=True,
-                        ensure_ascii=False, indent=2, allow_nan=False) + "\n"
-    if len(result.encode("utf-8")) > MAX_JSON_BYTES:
+    validated = _validate_manifest(manifest)
+    try:
+        result = json.dumps(asdict(validated), sort_keys=True,
+                            ensure_ascii=False, indent=2, allow_nan=False) + "\n"
+        encoded_size = len(result.encode("utf-8"))
+    except ValueError:
+        # Keep the typed API's error contract, without logging untrusted values
+        # or changing interpreter-wide integer conversion limits.
+        raise LedgerError("manifest cannot be encoded as UTF-8 JSON") from None
+    if encoded_size > MAX_JSON_BYTES:
         raise LedgerError("manifest exceeds JSON size limit")
     return result
 

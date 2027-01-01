@@ -1,6 +1,9 @@
+import contextlib
 import hashlib
+import io
 import json
 import tempfile
+import sys
 import unittest
 from dataclasses import replace
 from pathlib import Path
@@ -119,6 +122,35 @@ class LedgerTests(unittest.TestCase):
         p.write_text(json.dumps(value), encoding="utf-8")
         with self.assertRaises(LedgerError):
             load_manifest(p)
+
+    def test_overlong_json_integer_uses_ledger_error_and_cli_exit_two(self):
+        limit = getattr(sys, "get_int_max_str_digits", lambda: 0)()
+        if not 0 < limit < 100_000:
+            self.skipTest("Python integer conversion limit unavailable")
+        digits = "1" * (limit + 1)
+        path = self.root / "bad.json"
+        path.write_text('{"schema_version":' + digits + ',"entries":[]}', encoding="utf-8")
+        with self.assertRaises(LedgerError):
+            load_spec(path)
+        with contextlib.redirect_stderr(io.StringIO()) as stderr:
+            self.assertEqual(main(["create", "--root", str(self.root), "--spec", str(path)]), 2)
+        self.assertNotIn(digits, stderr.getvalue())
+        data = json.loads(canonical_json(self.build()))
+        data["entries"][0]["size_bytes"] = "LONG_INT"
+        path.write_text(json.dumps(data).replace('"LONG_INT"', digits), encoding="utf-8")
+        with self.assertRaises(LedgerError):
+            load_manifest(path)
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(main(["verify", "--root", str(self.root), "--manifest", str(path)]), 2)
+
+    def test_unserializable_integer_uses_ledger_error(self):
+        limit = getattr(sys, "get_int_max_str_digits", lambda: 0)()
+        if not 0 < limit < 100_000:
+            self.skipTest("Python integer conversion limit unavailable")
+        manifest = self.build()
+        oversized = replace(manifest.entries[0], size_bytes=10 ** limit)
+        with self.assertRaises(LedgerError):
+            canonical_json(Manifest((oversized,)))
 
     def test_no_network_used(self):
         with patch("socket.socket", side_effect=AssertionError("network forbidden")):
